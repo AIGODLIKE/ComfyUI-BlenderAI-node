@@ -3128,13 +3128,15 @@ class SaveModel(BluePrintBase):
 
 class PreviewAudio(BluePrintBase):
     comfyClass = "PreviewAudio"
-    device: aud.Device = aud.Device()
+    device: aud.Device = None  # opened on first play: fails without a sound card
     handle: aud.Handle = None
 
     @staticmethod
     def play(sound: aud.Sound, t=0):
         PreviewAudio.stop()
         PreviewAudio.handle = None
+        if PreviewAudio.device is None:
+            PreviewAudio.device = aud.Device()
         PreviewAudio.handle = PreviewAudio.device.play(sound)
         PreviewAudio.handle.position = t
 
